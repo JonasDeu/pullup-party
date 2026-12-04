@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#060b12">
+  <title>Bar cam · Revival of the Klimmzug</title>
+  <link rel="stylesheet" href="/shared/theme.css">
+  <style>
+    body.cam { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100vh; height: 100dvh; }
+    .top { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-bottom: 4px solid transparent; border-image: repeating-linear-gradient(135deg, var(--snow) 0 10px, var(--red) 10px 20px) 4; }
+    .top small { font-family: var(--f-pixel); font-size: 9px; color: var(--dim); text-transform: uppercase; white-space: nowrap; }
+    @media (max-width: 440px) { .top small { display: none; } }
+    .top .t-spice { font-size: 26px; white-space: nowrap; }
+    .pill { display: inline-block; font-family: var(--f-pixel); font-size: 11px; padding: 7px 10px; border-radius: 6px; background: var(--panel2); border: 2px solid var(--line); color: var(--dim); text-transform: uppercase; }
+    .pill.live { background: var(--red); border-color: #000; color: #fff; animation: blink 1.4s steps(2, start) infinite; }
+    .stat { margin-left: auto; font-family: var(--f-pixel); font-size: 10px; color: var(--mute); }
+    .view { position: relative; display: grid; place-items: center; min-height: 0; padding: 0 16px; overflow: hidden; }
+    video { width: 100%; height: 100%; object-fit: contain; border-radius: 10px; border: 3px solid #020507; box-shadow: 0 0 0 2px var(--line); background: #020507; }
+    .hint { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); font-size: 20px; background: rgba(2, 5, 8, .78); padding: 8px 16px; border-radius: 8px; color: var(--gold); white-space: nowrap; }
+    .bottom { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding: 12px 16px 18px; }
+    .intro { display: grid; justify-items: center; align-content: center; gap: 18px; text-align: center; padding: 24px; max-width: 760px; margin: 0 auto; }
+    .intro .kr { width: 120px; height: 120px; filter: drop-shadow(0 5px 0 rgba(0, 0, 0, .6)); }
+    .intro h1 { margin: 0; font-size: 40px; }
+    .intro p { margin: 0; font-size: 22px; color: var(--dim); }
+    .intro a { color: var(--cyan); font-size: 22px; word-break: break-all; }
+    .intro ol { text-align: left; font-size: 20px; color: var(--dim); display: grid; gap: 6px; margin: 0; }
+    .err { color: #ff8094; }
+  </style>
+</head>
+<body class="cam calm">
+  <header class="top">
+    <span class="t-spice">Bar cam</span>
+    <small>Krampus is watching</small>
+    <span class="pill" id="pill">off</span>
+    <span class="stat" id="stat"></span>
+  </header>
+  <main class="view" id="view"></main>
+  <footer class="bottom" id="bottom"></footer>
+  <script type="module" src="/cam/cam.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#060b12">
+  <title>Bar · Revival of the Klimmzug</title>
+  <link rel="stylesheet" href="/shared/theme.css">
+  <link rel="stylesheet" href="/shared/creator.css">
+  <link rel="stylesheet" href="/bar/bar.css">
+</head>
+<body class="bar">
+  <header class="top">
+    <div class="top-logo">
+      <span class="t-spice">Klimmzug</span>
+      <small class="t-pixel">Revival · the bar</small>
+    </div>
+    <div class="top-mid" id="top-mid"></div>
+    <div class="top-btns">
+      <div class="join" id="join" title="Guests: scan to join on your phone">
+        <img alt="QR code: join on your phone" src="/api/qr.svg?path=%2Fjoin">
+        <span class="t-pixel">Join<br>on your<br>phone</span>
+      </div>
+      <button class="btn btn-cyan" id="btn-hang" type="button" hidden>✊ Dead hang</button>
+      <button class="btn btn-ghost sm" id="btn-full" type="button" aria-label="Fullscreen">⛶</button>
+      <a class="btn btn-ghost sm" href="/host" aria-label="Host panel">Host</a>
+    </div>
+  </header>
+
+  <section class="banner" id="banner" hidden aria-live="polite"></section>
+  <div class="cont" id="cont" hidden></div>
+
+  <main class="grid" id="grid" aria-label="Guests: tap your face once per pull-up"></main>
+  <div class="empty" id="empty" hidden>
+    <div class="t-spice">No guests yet</div>
+    <p>Press <b>+ New guest</b> to check in the first one, or scan the code on the TV with your phone.</p>
+  </div>
+
+  <footer class="bottom">
+    <button class="btn btn-fire big" id="btn-new" type="button">+ New guest</button>
+    <div class="now" id="now"></div>
+    <div class="set-btns">
+      <button class="btn btn-red" id="btn-undo" type="button" hidden>Undo</button>
+      <button class="btn btn-lime" id="btn-done" type="button" hidden>Done ✓</button>
+    </div>
+  </footer>
+
+  <div class="modal" id="modal" hidden></div>
+
+  <script type="module" src="/bar/bar.js"></script>
+</body>
+</html>

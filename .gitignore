@@ -1,0 +1,18 @@
+node_modules/
+
+# Local settings and secrets (Home Assistant token, host PIN): stay on the party PC
+.env
+certs/
+
+# Runtime data written by the server (event log, guest photos, voice cache)
+data/
+
+# npm run demo
+.demo/
+
+# Party photos and reports stay local
+Pull-up Party */
+Pull-up Party *.zip
+
+# Old manual snapshots
+.backup-v*/

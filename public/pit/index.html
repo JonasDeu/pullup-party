@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kitchen · Revival of the Klimmzug</title>
+  <link rel="stylesheet" href="/shared/theme.css">
+  <link rel="stylesheet" href="/hall/hall.css">
+  <link rel="stylesheet" href="/pit/pit.css">
+</head>
+<body class="hall pit" data-screen="pit">
+  <header class="hh">
+    <div class="hh-logo">
+      <span class="hh-series t-pixel">VDOP · Krampus night</span>
+      <span class="hh-name t-spice">Revival <small>of the Klimmzug</small></span>
+    </div>
+    <div class="hh-mid">
+      <div class="hh-total" id="total">
+        <span class="hh-total-n t-spice num" id="total-n">0</span>
+        <span class="hh-total-l t-pixel" id="total-l">pull-ups<br>tonight</span>
+      </div>
+      <div class="hh-climb" id="climb"></div>
+    </div>
+    <div class="hh-right">
+      <div class="hh-when">
+        <div class="hh-clock t-display num" id="clock">--:--</div>
+        <div class="hh-next" id="next"></div>
+      </div>
+      <div class="hh-qr"><img src="/api/qr.svg?path=/join" alt="QR code to join"><span class="t-pixel">Join</span></div>
+    </div>
+  </header>
+
+  <main class="hm" id="main">
+    <section class="panel onbar" id="onbar">
+      <div class="ob-cam" id="ob-cam" hidden><img id="cam-img" alt=""><span class="cam-tag t-pixel">● Live · bar cam</span></div>
+      <div class="ob-sprite" id="ob-sprite"></div>
+      <div class="ob-photo" id="ob-photo" hidden></div>
+      <div class="ob-info" id="ob-info"></div>
+    </section>
+    <aside class="panel naughty" id="naughty"></aside>
+    <section class="panel cal" id="cal">
+      <div class="panel-title"><span>Advent calendar · photo missions</span><span id="cal-count"></span></div>
+      <div class="cal-doors" id="cal-doors"></div>
+    </section>
+    <section class="panel wall" id="wall" hidden></section>
+    <section class="panel joinv" id="joinv" hidden></section>
+    <section class="panel bossv" id="bossv" hidden></section>
+    <section class="panel hangs" id="hangs" hidden></section>
+    <section class="hang" id="hang" hidden></section>
+    <section class="raid" id="raid" hidden></section>
+    <section class="arena" id="arena" hidden></section>
+  </main>
+
+  <footer class="hf">
+    <div class="ticker"><div class="ticker-in" id="ticker-in"></div></div>
+  </footer>
+
+  <script type="module" src="/hall/hall.js"></script>
+</body>
+</html>

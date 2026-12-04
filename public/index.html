@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060b12">
+  <title>Revival of the Klimmzug · Launcher</title>
+  <link rel="stylesheet" href="/shared/theme.css">
+  <style>
+    html, body { height: auto; min-height: 100%; }
+    body { overflow-y: auto; user-select: auto; -webkit-user-select: auto; }
+    main { position: relative; z-index: 2; max-width: 1120px; margin: 0 auto; padding: 28px 16px 60px; display: grid; gap: 26px; }
+    .logo { display: grid; grid-template-columns: auto auto; align-items: center; justify-content: center; justify-items: center; gap: 10px 22px; text-align: center; }
+    .logo img { width: clamp(90px, 16vw, 170px); height: auto; filter: drop-shadow(0 6px 0 rgba(0, 0, 0, .6)); }
+    .logo .words { display: grid; justify-items: center; line-height: .9; }
+    .logo .a { font-size: clamp(22px, 4.2vw, 46px); color: var(--dim); }
+    .logo .b { font-size: clamp(44px, 9vw, 104px); }
+    .logo .c { font-size: clamp(10px, 1.5vw, 14px); color: var(--gold); margin-top: 12px; }
+    .candy-line { height: 8px; border-radius: 4px; background: repeating-linear-gradient(135deg, var(--snow) 0 12px, var(--red) 12px 24px); max-width: 520px; width: 100%; margin: 0 auto; }
+    .lede { text-align: center; color: var(--dim); font-size: 21px; max-width: 62ch; margin: 0 auto; }
+    .screens { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px; }
+    .screen { display: grid; gap: 9px; justify-items: center; align-content: start; text-align: center; padding: 18px 14px; text-decoration: none; color: var(--ink); transition: transform .12s; }
+    .screen:hover, .screen:focus-visible { transform: translateY(-3px); }
+    .screen:focus-visible { outline: 3px solid var(--cyan); outline-offset: 4px; }
+    .screen img { width: 150px; height: 150px; background: #fff; padding: 8px; border-radius: 8px; border: 3px solid #000; }
+    .screen b { font-family: var(--f-display); font-weight: 400; font-size: 22px; }
+    .screen span { color: var(--dim); font-size: 18px; line-height: 1.15; }
+    .screen code { font-family: var(--f-pixel); font-size: 9px; color: var(--cyan); word-break: break-all; }
+    .screen.secure b::after { content: ' 🔒'; font-size: .7em; }
+    .foot { text-align: center; color: var(--mute); font-size: 17px; }
+    @media (max-width: 560px) { .logo { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body class="calm">
+  <main>
+    <div class="logo">
+      <img id="krampus" alt="">
+      <div class="words">
+        <span class="t-display a">Revival of the</span>
+        <span class="t-spice b">Klimmzug</span>
+        <span class="t-pixel c">VDOP · Sat 5 Dec 2026 · Krampus night</span>
+      </div>
+    </div>
+    <div class="candy-line" aria-hidden="true"></div>
+    <p class="lede">Open each screen on its device: scan the code or type the address. Everything runs on this PC, so every device needs to be on the same Wi-Fi.</p>
+    <div class="screens" id="screens"></div>
+    <p class="foot">One pull-up every 30 minutes, or Krampus puts you in his sack.</p>
+  </main>
+  <script type="module">
+    import { h } from '/shared/util.js';
+    import { krampusImage } from '/shared/boss.js';
+    import { letItSnow } from '/shared/snow.js';
+
+    document.getElementById('krampus').src = krampusImage(1);
+    letItSnow(document.body, 40);
+
+    let info = { url: location.origin, secureUrl: null };
+    try { info = await fetch('/api/info').then((r) => r.json()); } catch { /* show the local addresses */ }
+    const pages = [
+      ['/hall', 'TV', 'Living-room TV: the big screen (Fire TV browser)'],
+      ['/pit', 'Kitchen', 'Second screen in the kitchen'],
+      ['/bar', 'Bar tablet', 'Tablet next to the pull-up bar: tap your face after every pull-up'],
+      ['/join', 'Guests', 'Guest phones: check in, photo missions, cheers (also a QR code on the TV)'],
+      ['/join?kiosk=1', 'Check-in station', 'A spare phone or tablet at the door: one guest after another'],
+      ['/host', 'Host', 'Host phones: run of show, guests, lights · PIN protected'],
+    ];
+    const card = (href, qr, name, sub, code, secure = false) => h(`a.screen.panel${secure ? '.secure' : ''}`, { href },
+      h('img', { src: qr, alt: `QR code for ${name}` }), h('b', name), h('span', sub), h('code', code));
+    const list = pages.map(([p, name, sub]) => card(p, `/api/qr.svg?path=${encodeURIComponent(p)}`, name, sub, info.url + p));
+    // The bar cam needs the https address (browsers only open the camera on secure pages).
+    if (info.secureUrl) {
+      const cam = `${info.secureUrl}/cam`;
+      list.push(card(cam, `/api/qr.svg?abs=${encodeURIComponent(cam)}`, 'Bar cam',
+        'Spare tablet or phone filming the bar for the TV. The browser warns once: Advanced → Proceed.', cam, true));
+    }
+    document.getElementById('screens').append(...list);
+  </script>
+</body>
+</html>

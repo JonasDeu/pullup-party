@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pull-up Club Testseite</title>
+<style>
+  body { margin: 0; background: #e9e9ee; font-family: system-ui, sans-serif; color: #222; }
+  body.dark { background: #111; color: #ddd; }
+  .bar { padding: 8px 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 14px; }
+  .wrap { padding: 8px; max-width: 1400px; margin: 0 auto; }
+  #info { opacity: .7; }
+</style>
+</head>
+<body>
+<!-- Testseite für pullup-card.js ohne Home Assistant: eine nachgebaute To-do-Liste im localStorage.
+     ?fail=1 lässt Schreibzugriffe scheitern, ?empty=1 startet leer, ?date=2026-11-02 stellt die Uhr. -->
+<div class="bar">
+  <button id="seed">Demo-Daten</button>
+  <button id="clear">Alles leeren</button>
+  <button id="remote">Anderes Gerät: Sam +6</button>
+  <label><input type="checkbox" id="fail"> Schreiben scheitert</label>
+  <label><input type="checkbox" id="dark"> Dunkle Seite</label>
+  <span id="info"></span>
+</div>
+<div class="wrap"><pullup-card id="card"></pullup-card></div>
+<script type="module">
+const qs = new URLSearchParams(location.search);
+if (qs.get("date")) {
+  // Uhr verstellen, um Monatswechsel zu testen
+  const fixed = new Date(qs.get("date") + "T18:30:00").getTime();
+  const start = Date.now();
+  const RealDate = Date;
+  globalThis.Date = class extends RealDate {
+    constructor(...a) { super(...(a.length ? a : [fixed + (RealDate.now() - start)])); }
+    static now() { return fixed + (RealDate.now() - start); }
+  };
+}
+await import("../pullup-card.js");
+
+const KEY = "pullup-dev-items";
+let items = [];
+try { items = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { items = []; }
+const subs = new Set();
+const save = () => {
+  localStorage.setItem(KEY, JSON.stringify(items));
+  document.getElementById("info").textContent = `${items.length} Einträge · ${(JSON.stringify(items).length / 1024).toFixed(1)} KB`;
+};
+const push = () => { save(); const copy = JSON.parse(JSON.stringify(items)); subs.forEach(cb => cb({items: copy})); };
+const uid = () => Math.random().toString(36).slice(2, 12);
+const find = key => items.find(i => i.uid === key) || items.find(i => i.summary === key);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+window.calls = [];
+
+const hass = {
+  user: {id: "u1", name: "Alex", is_admin: true},
+  states: {},
+  language: "de",
+  connection: {
+    subscribeMessage(cb, msg) {
+      if (msg.type !== "todo/item/subscribe") return Promise.reject(new Error("unknown " + msg.type));
+      if (msg.entity_id !== "todo.pull_ups") return Promise.reject(new Error("Entity not found"));
+      subs.add(cb);
+      setTimeout(() => cb({items: JSON.parse(JSON.stringify(items))}), 120);
+      return Promise.resolve(() => subs.delete(cb));
+    },
+  },
+  async callService(domain, service, data, target) {
+    window.calls.push({service, data: JSON.parse(JSON.stringify(data)), target});
+    await wait(150);
+    if (document.getElementById("fail").checked) throw new Error("Testfehler: keine Verbindung");
+    if (domain !== "todo" || target.entity_id !== "todo.pull_ups") throw new Error("falsches Ziel");
+    if (service === "add_item") {
+      items.push({uid: uid(), summary: data.item, status: "needs_action", description: data.description || null});
+    } else if (service === "update_item") {
+      const it = find(data.item);
+      if (!it) throw new Error("Item not found: " + data.item);
+      if (data.rename) it.summary = data.rename;
+      if (data.status) it.status = data.status;
+      if (data.description !== undefined) it.description = data.description;
+    } else if (service === "remove_item") {
+      const keys = [].concat(data.item);
+      for (const k of keys) if (!find(k)) throw new Error("Item not found: " + k);
+      const drop = new Set(keys.map(k => find(k).uid));
+      items = items.filter(i => !drop.has(i.uid));
+    } else throw new Error("unknown service " + service);
+    push();
+    await wait(40);
+    return {};
+  },
+};
+
+const card = document.getElementById("card");
+card.setConfig({type: "custom:pullup-card"});
+card.hass = hass;
+
+// Gesicht als Testfoto: Farbkreis mit Initiale
+function fakeFace(name, color) {
+  const c = document.createElement("canvas");
+  c.width = c.height = 200;
+  const g = c.getContext("2d");
+  const grd = g.createLinearGradient(0, 0, 200, 200);
+  grd.addColorStop(0, color); grd.addColorStop(1, "#222");
+  g.fillStyle = grd; g.fillRect(0, 0, 200, 200);
+  g.fillStyle = "#f3d2b5"; g.beginPath(); g.ellipse(100, 108, 52, 64, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#222"; g.beginPath(); g.arc(80, 96, 7, 0, 7); g.arc(120, 96, 7, 0, 7); g.fill();
+  g.strokeStyle = "#a33"; g.lineWidth = 5; g.beginPath(); g.arc(100, 122, 20, 0.2, Math.PI - 0.2); g.stroke();
+  g.fillStyle = "#fff"; g.font = "bold 40px sans-serif"; g.fillText(name[0], 12, 44);
+  return c.toDataURL("image/jpeg", 0.82);
+}
+
+function seed() {
+  const now = new Date();
+  const P = [["Alex", "#22d8ff", true], ["Sam", "#8f5bff", true], ["Robin", "#ff7a1a", false]];
+  items = [];
+  const ids = [];
+  P.forEach(([n, c, photo], i) => {
+    const id = "p-" + n.toLowerCase();
+    ids.push(id);
+    items.push({uid: uid(), summary: `Spieler · ${n}`, status: "completed",
+      description: "PULLUP " + JSON.stringify({k: "p", id, n, c, f: photo ? fakeFace(n, c) : "", at: 1000 + i})});
+  });
+  // Ein ehemaliger Spieler, nur noch in der Statistik
+  const months = [];
+  for (let k = 4; k >= 0; k--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - k, 1);
+    months.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
+  }
+  let r = 7;
+  const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  const MN = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+  months.forEach((m, mi) => {
+    const last = mi === months.length - 1;
+    const days = last ? now.getDate() - 1 : new Date(+m.slice(0, 4), +m.slice(5) , 0).getDate();
+    const people = [...ids, ...(mi < 2 ? ["p-old"] : [])];
+    people.forEach((pid, pi) => {
+      const sets = [];
+      const strength = [9, 4, 2, 6][pi];
+      for (let d = 1; d <= days; d++) {
+        if (rnd() < 0.45) continue;
+        const n = 1 + Math.floor(rnd() * 3);
+        for (let s = 0; s < n; s++) sets.push([d, Math.max(1, Math.round(strength * (0.5 + rnd() * 0.7) + mi)), 7 * 60 + Math.floor(rnd() * 16 * 60)]);
+      }
+      if (!sets.length) return;
+      const name = pid === "p-old" ? "Theo" : P[pi][0];
+      const total = sets.reduce((a, s) => a + s[1], 0);
+      items.push({uid: uid(), summary: `${name} · ${MN[+m.slice(5) - 1]} ${m.slice(0, 4)} · ${total} Klimmzüge`, status: "completed",
+        description: "PULLUP " + JSON.stringify({k: "m", p: pid, n: name, m, s: sets})});
+    });
+  });
+  push();
+}
+
+document.getElementById("seed").onclick = seed;
+document.getElementById("clear").onclick = () => { items = []; push(); };
+document.getElementById("dark").onchange = e => document.body.classList.toggle("dark", e.target.checked);
+document.getElementById("remote").onclick = () => {
+  const now = new Date();
+  const m = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const it = items.find(i => (i.description || "").includes(`"p":"p-sam"`) && i.description.includes(`"m":"${m}"`));
+  if (!it) return alert("Sam hat diesen Monat noch keinen Eintrag");
+  const j = JSON.parse(it.description.slice(7));
+  j.s.push([now.getDate(), 6, now.getHours() * 60 + now.getMinutes()]);
+  it.description = "PULLUP " + JSON.stringify(j);
+  push();
+};
+if (qs.get("fail")) document.getElementById("fail").checked = true;
+if (qs.get("empty")) { items = []; save(); }
+save();
+window.dev = {get items() { return items; }, seed, push, card};
+</script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Revival of the Klimmzug: trailer</title>
+<!--
+  The trailer as a web page, 1080 x 1920. trailer.js draws any moment with window.renderAt(ms);
+  render.mjs steps through it frame by frame and makes the mp4. Open it through
+  `npm run preview` to watch it with sound, or add ?t=12.5 to the URL for one moment.
+-->
+<style>
+  @font-face { font-family: 'Bungee'; src: url(assets/bungee-latin-400-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Press Start 2P'; src: url(assets/press-start-2p-latin-400-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Barlow Condensed'; font-weight: 600; src: url(assets/barlow-condensed-latin-600-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Barlow Condensed'; font-weight: 800; src: url(assets/barlow-condensed-latin-800-normal.woff2) format('woff2'); }
+
+  :root { --bg: #060b12; --red: #e8263f; --green: #4be38a; --gold: #ffcc4d; --cyan: #22d8ff; --snow: #eef7ff; --ink: #05030a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); transform-origin: 0 0; }
+  #world { position: absolute; inset: 0; }
+  .layer { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; pointer-events: none; }
+  #bg, #glow, #dim { left: -100px; top: -100px; width: 1280px; height: 2120px; }
+  #bg { z-index: 0; background: var(--bg); }
+  #glow { z-index: 1; }
+  #snow { z-index: 2; }
+  #beams { z-index: 3; }
+  #dim { z-index: 35; background: #000; opacity: 0; }
+  #fx { z-index: 40; }
+  #vignette { z-index: 50; background: radial-gradient(ellipse 75% 62% at 50% 50%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, .55) 100%); }
+  #flash { z-index: 60; opacity: 0; }
+  .scene { position: absolute; inset: 0; display: none; }
+
+  /* Everything that moves: positioned by its center (see place() in trailer.js). */
+  .el { position: absolute; left: 0; top: 0; white-space: nowrap; z-index: 20; visibility: hidden; }
+
+  .bungee { font-family: 'Bungee', sans-serif; line-height: 1.05; color: var(--snow); -webkit-text-stroke: .075em var(--ink); paint-order: stroke fill; text-shadow: 0 .09em 0 var(--ink); }
+  .pixel { font-family: 'Press Start 2P', monospace; line-height: 1.55; color: var(--snow); text-align: center;
+    text-shadow: .12em .12em 0 var(--ink), -.05em 0 0 var(--ink), .05em 0 0 var(--ink), 0 -.05em 0 var(--ink), 0 .05em 0 var(--ink); }
+  .barlow { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; line-height: 1; text-transform: uppercase; color: var(--snow);
+    -webkit-text-stroke: .05em var(--ink); paint-order: stroke fill; text-shadow: 0 .06em 0 var(--ink); letter-spacing: .01em; }
+  .gold { color: var(--gold); } .green { color: var(--green); } .red { color: var(--red); } .cyan { color: var(--cyan); }
+
+  /* Fire letters: a dark outline copy behind, the fire gradient (and a shine) in front. */
+  .fire { font-family: 'Bungee', sans-serif; line-height: 1.05; }
+  .fire > span { display: block; }
+  .fire .b { color: var(--ink); -webkit-text-stroke: .16em var(--ink); text-shadow: 0 .1em 0 var(--ink), 0 0 .45em rgba(255, 70, 30, .55); }
+  .fire .f { position: absolute; left: 0; top: 0; color: transparent; -webkit-text-fill-color: transparent;
+    background-image: linear-gradient(100deg, rgba(255, 255, 255, 0) 0 44%, rgba(255, 255, 255, .95) 50%, rgba(255, 255, 255, 0) 56% 100%),
+      linear-gradient(180deg, #fff6a8 10%, #ffe14d 32%, #ff8a1f 60%, #ff2d55 90%);
+    background-size: 300% 100%, 100% 100%; background-position: 0% 0, 0 0; background-repeat: no-repeat;
+    -webkit-background-clip: text; background-clip: text; }
+
+  #krampus, #s8-krampus { width: 1000px; height: 1000px; z-index: 10; }
+  #s8-krampus { z-index: 15; }
+  .chain { width: 60px; height: 1516px; z-index: 9; }
+  .chain svg, #bolt svg, #s2-bar svg, #s6-bar svg, #s3-sackback svg, #s3-sackfront svg, #s8-lights svg, .lm svg { display: block; width: 100%; height: 100%; }
+  #bolt { width: 400px; height: 1000px; z-index: 4; filter: drop-shadow(0 0 26px #bfe3ff) drop-shadow(0 0 60px #7fb8ff); }
+
+  #s1-every { font-size: 52px; }
+  .av { width: 64px; height: 64px; filter: drop-shadow(0 5px 0 var(--ink)); z-index: 14; }
+  .av svg, .crew svg, #s6-fighter svg, #s3-face .face svg { display: block; width: 100%; height: 100%; }
+  #s1-meters { font-size: 230px; text-shadow: 0 .07em 0 var(--ink), 0 0 .3em rgba(75, 227, 138, .45); }
+  .lm { z-index: 11; }
+  .lm-m { font-size: 30px; z-index: 13; }
+  #s1-ground { width: 1000px; height: 16px; border-radius: 8px; background: #eef7ff; border: 5px solid var(--ink); box-shadow: 0 6px 0 var(--ink); z-index: 12; }
+  #s1-howhigh { font-size: 40px; }
+
+  #s2-bar { width: 1000px; height: 220px; }
+
+  #s3-lazy { font-size: 52px; }
+  #s3-timer { font-size: 66px; padding: 22px 40px 16px; border: 8px solid var(--ink); border-radius: 26px; background: #1a0a10; box-shadow: 0 10px 0 var(--ink); color: var(--gold); }
+  #s3-timer.zero { background: var(--red); color: #fff; }
+  #s3-sackback, #s3-sackfront { width: 560px; height: 640px; }
+  #s3-sackback { z-index: 12; }
+  #s3-face { width: 250px; height: 250px; z-index: 13; }
+  #s3-face .face { width: 100%; height: 100%; filter: drop-shadow(0 8px 0 var(--ink)); }
+  #s3-face .zz { position: absolute; left: 0; top: 0; font-size: 46px; color: #dff3ff; }
+  #s3-face .bang { position: absolute; left: 50%; top: -70px; transform: translateX(-50%); font-size: 80px; color: var(--red); }
+  #s3-sackfront { z-index: 14; }
+  #s3-stamp { z-index: 30; padding: 18px 34px 8px; border: 12px solid var(--red); border-radius: 22px; background: #fff2e2; box-shadow: 0 12px 0 var(--ink), 0 0 0 6px var(--ink); }
+  #s3-stamp span { display: block; font-size: 104px; color: var(--red); -webkit-text-stroke: 0; text-shadow: none; }
+
+  #s4-siren { width: 220px; height: 130px; z-index: 19; }
+  #s4-siren .dome { position: absolute; left: 30px; top: 0; width: 160px; height: 110px; border-radius: 80px 80px 10px 10px; background: radial-gradient(circle at 38% 30%, #fff 0 10%, #ff6b7d 22%, #e8263f 55%, #7a0b1f 100%); border: 8px solid var(--ink); }
+  #s4-siren .base { position: absolute; left: 0; bottom: 0; width: 220px; height: 34px; border-radius: 10px; background: #2a2f3a; border: 8px solid var(--ink); }
+  #s4-bar { width: 900px; height: 30px; border-radius: 15px; border: 7px solid var(--ink); background: linear-gradient(#fff, #c9d3df 40%, #6b7686); }
+  .crew { width: 100px; height: 170px; z-index: 21; }
+  .crew .arms-up { display: none; }
+  .crew.up .arms-up { display: inline; }
+  .crew.up .arms-down { display: none; }
+
+  #s5-hp { width: 920px; }
+  #s5-hp .top { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 16px; }
+  #s5-hp .top .pixel { font-size: 30px; line-height: 1; }
+  #s5-hp .bar { position: relative; height: 62px; border: 8px solid var(--ink); border-radius: 16px; background: #1b1420; overflow: hidden; box-shadow: 0 8px 0 var(--ink); }
+  #s5-hp .ghost, #s5-hp .fill { position: absolute; left: 0; top: 0; bottom: 0; }
+  #s5-hp .ghost { background: #fff6c8; }
+  #s5-hp .fill { box-shadow: inset 0 10px 0 rgba(255, 255, 255, .35), inset 0 -10px 0 rgba(0, 0, 0, .25); }
+  #s5-ko { font-size: 330px; z-index: 30; }
+
+  #s6-bar { width: 1000px; height: 220px; z-index: 12; }
+  #s6-fighter { width: 300px; height: 510px; z-index: 13; transform-origin: 50% -132px; } /* swings from the hands */
+  #s6-clock { font-size: 130px; line-height: 1; padding: 40px 56px 30px; border: 10px solid var(--ink); border-radius: 34px; background: #08202e; box-shadow: 0 12px 0 var(--ink); z-index: 21; }
+  #s6-clock.done { color: var(--gold); background: #2a1f04; }
+
+  .card { width: 236px; height: 300px; border-radius: 28px; background: #fff4e2; border: 8px solid var(--ink); box-shadow: 0 12px 0 var(--ink); z-index: 21; }
+  .card svg { position: absolute; left: 22px; top: 16px; width: 176px; height: 176px; overflow: visible; }
+  .card .label { position: absolute; left: 0; right: 0; bottom: 20px; text-align: center; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 42px; line-height: .95; color: var(--ink); text-transform: uppercase; white-space: normal; }
+
+  #s8-lights { width: 1080px; height: 300px; z-index: 16; }
+  #s8-rule { width: 640px; height: 44px; z-index: 19; }
+  #s8-rule .line { position: absolute; left: 0; right: 0; top: 16px; height: 12px; border-radius: 6px; background: linear-gradient(90deg, rgba(255, 204, 77, 0), var(--gold) 25%, #fff3b0 50%, var(--gold) 75%, rgba(255, 204, 77, 0)); }
+  #s8-rule svg { position: absolute; left: 50%; top: -14px; width: 72px; height: 72px; margin-left: -36px; }
+  #s8-back { font-size: 46px; }
+
+  #play { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .55); color: #fff;
+    font: 700 28px system-ui, sans-serif; cursor: pointer; }
+  #play[hidden] { display: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="world">
+    <div id="bg" class="layer"></div>
+    <div id="glow" class="layer"></div>
+    <canvas id="snow" class="layer" width="1080" height="1920"></canvas>
+    <div id="beams" class="layer"></div>
+    <div id="bolt" class="el"></div>
+    <div id="chainL" class="el chain"></div>
+    <div id="chainR" class="el chain"></div>
+    <div id="krampus" class="el"></div>
+
+    <section class="scene" id="s1">
+      <div class="el pixel gold" id="s1-every" data-type="EVERY PULL-UP"></div>
+      <div class="el bungee" id="s1-lifts" style="font-size:124px" data-fit="1000">LIFTS US ALL</div>
+      <div class="el bungee green" id="s1-meters" data-fit="1000">828 M</div>
+      <div id="s1-landmarks"></div>
+      <div class="el" id="s1-ground"></div>
+      <div id="s1-crowd"></div>
+      <div class="el pixel" id="s1-howhigh">HOW HIGH WILL WE CLIMB?</div>
+    </section>
+
+    <section class="scene" id="s2">
+      <div class="el barlow" id="s2-dec" style="font-size:150px" data-fit="960">This December…</div>
+      <div class="el" id="s2-bar"></div>
+      <div class="el bungee" id="s2-the" style="font-size:120px">…THE BAR</div>
+      <div class="el bungee gold" id="s2-returns" style="font-size:200px" data-fit="1000">RETURNS.</div>
+    </section>
+
+    <section class="scene" id="s3">
+      <div class="el fire" id="s3-name" style="font-size:240px" data-fit="1000"><span class="b">KRAMPUS</span><span class="f">KRAMPUS</span></div>
+      <div class="el pixel" id="s3-lazy" data-type="IS COMING FOR&#10;THE LAZY ONES."></div>
+      <div class="el bungee green" id="s3-one" style="font-size:176px" data-fit="1000">1 PULL-UP</div>
+      <div class="el bungee" id="s3-every" style="font-size:86px" data-fit="1000">EVERY 30 MINUTES</div>
+      <div class="el pixel" id="s3-timer">30:00</div>
+      <div class="el" id="s3-sackback"></div>
+      <div class="el" id="s3-face"><div class="face"></div><div class="pixel zz"></div><div class="pixel bang">!</div></div>
+      <div class="el" id="s3-sackfront"></div>
+      <div class="el pixel" id="s3-sacktxt" style="font-size:50px">OR INTO THE SACK!</div>
+      <div class="el" id="s3-stamp"><span class="bungee">NAUGHTY LIST</span></div>
+    </section>
+
+    <section class="scene" id="s4">
+      <div class="el" id="s4-siren"><div class="dome"></div><div class="base"></div></div>
+      <div class="el bungee" id="s4-every" style="font-size:180px" data-fit="1010">EVERYBODY</div>
+      <div class="el bungee gold" id="s4-up" style="font-size:440px">UP!</div>
+      <div class="el" id="s4-bar"></div>
+      <div id="s4-crew"></div>
+      <div class="el pixel" id="s4-cap" style="font-size:46px">ONE PULL-UP.<br>EVERYONE. NOW!</div>
+    </section>
+
+    <section class="scene" id="s5">
+      <div class="el fire" id="s5-title" style="font-size:176px" data-fit="1000"><span class="b">POWER HOUR</span><span class="f">POWER HOUR</span></div>
+      <div class="el" id="s5-hp">
+        <div class="top"><span class="pixel">KRAMPUS</span><span class="pixel" id="s5-formname"></span></div>
+        <div class="bar"><div class="ghost"></div><div class="fill"></div></div>
+      </div>
+      <div class="el bungee" id="s5-form" style="font-size:112px" data-fit="1000"></div>
+      <div class="el pixel" id="s5-cap" style="font-size:36px"></div>
+      <div class="el fire" id="s5-ko"><span class="b">K.O.!</span><span class="f">K.O.!</span></div>
+    </section>
+
+    <section class="scene" id="s6">
+      <div class="el bungee" id="s6-dead" style="font-size:186px" data-fit="1000">DEAD</div>
+      <div class="el bungee cyan" id="s6-hang" style="font-size:236px" data-fit="1000">HANG</div>
+      <div class="el" id="s6-bar"></div>
+      <div class="el" id="s6-fighter"></div>
+      <div class="el pixel" id="s6-clock">0:00</div>
+      <div class="el pixel" id="s6-cap" style="font-size:44px">HOW LONG CAN YOU<br>HANG ON?</div>
+    </section>
+
+    <section class="scene" id="s7">
+      <div class="el bungee" id="s7-dress" style="font-size:150px" data-fit="1000">DRESS UP</div>
+      <div class="el bungee gold" id="s7-fighter" style="font-size:136px" data-fit="1000">YOUR FIGHTER!</div>
+      <div class="el pixel green" id="s7-nothing" style="font-size:40px">NOTHING TO BRING!</div>
+      <div id="s7-grid"></div>
+      <div class="el pixel" id="s7-elf" style="font-size:38px">NOT PULLING TONIGHT?<br><span class="green">COME AS AN ELF!</span></div>
+    </section>
+
+    <section class="scene" id="s8">
+      <div class="el" id="s8-lights"></div>
+      <div class="el" id="s8-krampus"></div>
+      <div class="el pixel" id="s8-presents" style="font-size:38px; color:#cfe0f2" data-type="VDOP PRESENTS"></div>
+      <div class="el fire" id="s8-revival" style="font-size:240px" data-fit="960"><span class="b">REVIVAL</span><span class="f">REVIVAL</span></div>
+      <div class="el bungee" id="s8-ofthe" style="font-size:96px">OF THE</div>
+      <div class="el fire" id="s8-klimmzug" style="font-size:240px" data-fit="1010"><span class="b">KLIMMZUG</span><span class="f">KLIMMZUG</span></div>
+      <div class="el" id="s8-rule"><div class="line"></div><svg viewBox="0 0 100 100"><path d="M50,4 L62,38 L98,38 L69,60 L80,95 L50,74 L20,95 L31,60 L2,38 L38,38 Z" fill="#ffcc4d" stroke="#05030a" stroke-width="7" stroke-linejoin="round"/></svg></div>
+      <div class="el bungee gold" id="s8-date" style="font-size:132px" data-fit="980">SA 05.12.2026</div>
+      <div class="el pixel green" id="s8-back">THE PULL-UP IS BACK.</div>
+    </section>
+
+    <div id="dim" class="layer"></div>
+    <canvas id="fx" class="layer" width="1080" height="1920"></canvas>
+  </div>
+  <div id="vignette" class="layer"></div>
+  <div id="flash" class="layer"></div>
+</div>
+<div id="play" hidden>Click to play (with sound)</div>
+<script type="module" src="trailer.js"></script>
+</body>
+</html>

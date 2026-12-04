@@ -1,0 +1,27 @@
+{
+  "name": "revival-of-the-klimmzug",
+  "version": "2.0.0",
+  "private": true,
+  "description": "VDOP: a co-op party game on one pull-up bar. Second edition: Krampus night.",
+  "license": "MIT",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "demo": "node scripts/demo.mjs",
+    "test": "node --test \"test/*.test.js\"",
+    "check": "node scripts/check.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^5.3.0",
+    "@fontsource/bungee": "^5.3.0",
+    "@fontsource/bungee-spice": "^5.3.0",
+    "@fontsource/press-start-2p": "^5.3.0",
+    "qrcode": "^1.5.4",
+    "ws": "^8.22.0"
+  }
+}

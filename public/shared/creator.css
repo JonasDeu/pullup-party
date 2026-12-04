@@ -1,0 +1,99 @@
+/* Check-in (guest phones and the bar tablet's modal): name and role, photo, color, outfit. */
+.creator { display: flex; flex-direction: column; gap: 16px; padding: 18px; min-height: 100%; }
+.cr-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cr-steps { display: flex; gap: 6px; flex-wrap: wrap; }
+.cr-steps span {
+  font-family: var(--f-pixel); font-size: 9px; padding: 5px 7px; border-radius: 4px; text-transform: uppercase;
+  background: var(--bg2); color: var(--mute); border: 2px solid var(--line);
+}
+.cr-steps span.on { color: #2a0008; background: var(--fire1); border-color: #020507; }
+.cr-steps span.done { color: var(--nice); }
+.cr-x { padding: .3em .6em; font-size: 18px; }
+.cr-title { font-size: clamp(30px, 8vw, 52px); margin: 0; text-wrap: balance; }
+.cr-body { display: flex; flex-direction: column; gap: 14px; flex: 1; }
+.cr-hint { margin: 0; font-size: 20px; color: var(--dim); max-width: 48ch; line-height: 1.2; }
+.cr-err { margin: 0; color: #ff8a9b; font-size: 19px; min-height: 1.2em; }
+.cr-err:empty { min-height: 0; }
+.cr-actions { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; padding-bottom: 6px; }
+.cr-next { min-width: 8em; }
+.cr-big { font-size: 24px; padding: .7em 1.1em .6em; }
+#cr-name { font-size: 32px; font-family: var(--f-display); text-transform: none; }
+
+/* pulling or elf */
+.cr-label { font-family: var(--f-pixel); font-size: 10px; color: var(--dim); text-transform: uppercase; margin-top: 6px; }
+.cr-roles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cr-role {
+  display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; text-align: left;
+  background: var(--bg2); border: 3px solid var(--line); color: var(--ink); font-family: var(--f-display); font-size: 20px;
+  cursor: pointer; touch-action: manipulation;
+}
+.cr-role b { font-weight: 400; }
+.cr-role-ic { font-size: 30px; line-height: 1; }
+.cr-role.sel { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 16%, var(--panel)); box-shadow: 0 0 0 2px #020507, 0 0 16px rgba(255, 204, 77, .35); }
+.cr-role-hint { font-size: 17px; }
+
+/* photo */
+.cr-photo-btns { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.cr-current { display: flex; align-items: center; gap: 12px; }
+.cr-current img { width: 84px; height: 84px; }
+.cr-current small { font-family: var(--f-pixel); font-size: 9px; color: var(--dim); text-transform: uppercase; }
+.cr-frame-wrap { display: flex; gap: 18px; align-items: flex-end; flex-wrap: wrap; }
+.cr-frame { width: min(340px, 82vw); height: min(340px, 82vw); border: 3px solid var(--line); border-radius: 10px; touch-action: none; cursor: grab; }
+.cr-preview-box { display: grid; justify-items: center; gap: 6px; }
+.cr-preview { width: 120px; height: 120px; animation: bob .8s ease-in-out infinite; }
+.cr-preview-box small { font-family: var(--f-pixel); font-size: 9px; color: var(--dim); text-transform: uppercase; }
+.cr-zoom { width: min(340px, 82vw); accent-color: var(--gold); padding: 0; border: 0; background: none; }
+
+/* color */
+.cr-color-show { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 14px; border: 4px solid var(--c); background: color-mix(in srgb, var(--c) 18%, var(--panel)); box-shadow: 0 0 26px color-mix(in srgb, var(--c) 45%, transparent); }
+.cr-color-show img, .cr-color-show .cr-monster { width: 64px; height: 64px; flex: none; }
+.cr-color-show .cr-monster { display: grid; place-items: center; font-size: 40px; }
+.cr-color-show b { font-family: var(--f-display); font-weight: 400; font-size: 26px; overflow-wrap: anywhere; }
+.cr-colors { display: flex; flex-wrap: wrap; gap: 12px; }
+.cr-color { width: 48px; height: 48px; border-radius: 50%; background: var(--c); border: 4px solid #020507; cursor: pointer; position: relative; touch-action: manipulation; padding: 0; }
+.cr-color.used::after { content: ''; position: absolute; right: -3px; bottom: -3px; width: 12px; height: 12px; border-radius: 50%; background: #020507; border: 2px solid var(--dim); }
+.cr-color.sel { box-shadow: 0 0 0 4px var(--snow), 0 0 18px var(--c); transform: scale(1.1); }
+
+/* outfit: the fighter next to the chips */
+.cr-fit { display: flex; gap: 14px; align-items: flex-start; }
+.cr-fit-preview { flex: none; width: clamp(100px, 26vw, 170px); position: sticky; top: 8px; cursor: pointer; border-radius: 12px; background: radial-gradient(ellipse at 50% 40%, #1d2b38, #070c12 75%); border: 3px solid var(--line); padding: 6px 4px 0; }
+.cr-fit-preview .bighead { display: block; width: 100%; height: auto; }
+.cr-fit .cr-gear { flex: 1; min-width: 0; }
+.cr-gear { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.cr-chip {
+  position: relative; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; text-align: left;
+  background: var(--bg2); border: 3px solid var(--line); color: var(--ink); font-family: var(--f-display); font-size: 17px;
+  cursor: pointer; touch-action: manipulation;
+}
+.cr-chip-ic { font-size: 28px; line-height: 1; flex: none; }
+.cr-chip > span:nth-child(2) { min-width: 0; overflow-wrap: anywhere; }
+.cr-chip.sel { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 16%, var(--panel)); box-shadow: 0 0 0 2px #020507, 0 0 16px rgba(255, 204, 77, .35); }
+.cr-chip-ok { margin-left: auto; color: var(--gold); }
+
+/* summary */
+.cr-card {
+  display: flex; align-items: center; gap: 18px; padding: 16px; border-radius: 14px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c) 30%, var(--panel)), var(--panel) 62%);
+  border: 4px solid var(--c); box-shadow: 0 0 0 4px #020507, 8px 8px 0 4px #020507;
+}
+.cr-card-head { width: 130px; height: 130px; flex: none; animation: bob .8s ease-in-out infinite; }
+.cr-card-monster { width: 130px; height: 130px; flex: none; display: grid; place-items: center; text-align: center; font-family: var(--f-pixel); font-size: 10px; color: var(--dim); border: 3px dashed var(--line); border-radius: 50%; padding: 12px; }
+.cr-card-txt { display: grid; gap: 8px; min-width: 0; }
+.cr-card-txt b { font-size: clamp(26px, 7vw, 42px); font-weight: 400; overflow-wrap: anywhere; }
+.cr-card-txt small { font-size: 17px; color: var(--dim); }
+.cr-card-gear { display: flex; flex-wrap: wrap; gap: 6px; font-size: 28px; line-height: 1; }
+.cr-card-role { font-size: 17px; color: var(--ink); }
+.cr-card-color { display: inline-flex; align-items: center; gap: 8px; font-size: 17px; color: var(--dim); }
+.cr-card-color i { width: 18px; height: 18px; border-radius: 50%; background: var(--c); border: 3px solid #020507; }
+
+@media (max-width: 420px) {
+  .creator { padding: 14px; gap: 14px; }
+  .cr-card { gap: 12px; padding: 12px; }
+  .cr-card-head, .cr-card-monster { width: 96px; height: 96px; }
+  .cr-actions .btn { font-size: 18px; }
+  .cr-gear { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .cr-fit .cr-gear { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .cr-role { font-size: 17px; padding: 10px; gap: 8px; }
+  .cr-chip { font-size: 14px; padding: 10px 9px; gap: 7px; }
+  .cr-chip-ic { font-size: 22px; }
+}

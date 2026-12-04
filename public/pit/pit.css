@@ -1,0 +1,25 @@
+/* The kitchen screen next to the bar: the same page as the TV (hall.js), laid out for the person
+   on the bar. Their count is huge, the Naughty List sits beside it, the advent calendar lives on
+   the TV only. */
+
+body.pit { grid-template-rows: 10vh minmax(0, 1fr) 5.5vh; }
+body.pit .hh-name { font-size: 4.6vh; }
+body.pit .hh-name small { font-size: 2vh; }
+body.pit .hh-total-n { font-size: 7vh; }
+body.pit .hh-climb { font-size: 2.2vh; }
+body.pit .hh-climb .hc-art { height: 7vh; width: 3.5vh; }
+body.pit .hangs { display: none; }
+body.pit .hv-time { font-size: 28vh; }
+body.pit .hh-clock { font-size: 5vh; }
+body.pit .hh-qr img { width: 7vh; height: 7vh; }
+
+body.pit .hm { grid-template-columns: minmax(0, 63fr) minmax(0, 37fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: "onbar naughty"; }
+body.pit .cal { display: none; }
+body.pit .onbar { grid-template-columns: minmax(0, 40fr) minmax(0, 60fr); }
+body.pit .ob-name { font-size: 9vh; }
+body.pit .ob-combo { font-size: 30vh; }
+body.pit .onbar.cam .ob-combo { font-size: 22vh; }
+body.pit .ob-cap { font-size: 3vh; }
+body.pit .ob-sub { font-size: 3.2vh; }
+body.pit .nb-ring .head { width: calc(var(--rs, 5.4vh) * .85); height: calc(var(--rs, 5.4vh) * .85); }
+body.pit .ar-combo { font-size: 26vh; }

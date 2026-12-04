@@ -1,0 +1,15 @@
+{
+  "name": "revival-trailer",
+  "private": true,
+  "type": "module",
+  "description": "The WhatsApp trailer for Revival of the Klimmzug, rendered frame by frame from index.html",
+  "scripts": {
+    "render": "node soundtrack.mjs && node render.mjs",
+    "soundtrack": "node soundtrack.mjs",
+    "stills": "node render.mjs --stills",
+    "preview": "node soundtrack.mjs && node render.mjs --serve"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0"
+  }
+}
